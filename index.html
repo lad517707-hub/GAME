@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Night Shift Fan Game</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            background: black;
+            color: white;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        #game {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+        }
+
+        #status {
+            font-size: 18px;
+        }
+
+        #message {
+            text-align: center;
+            font-size: 32px;
+            margin-top: 20vh;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background: #222;
+            color: white;
+            border: 1px solid white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #444;
+        }
+    </style>
+</head>
+
+<body>
+<div id="game">
+    <div id="status">
+        <div>Power: <span id="power">100</span>%</div>
+        <div>Time: <span id="time">12 AM</span></div>
+    </div>
+
+    <div>
+        <button onclick="toggleCamera()">Toggle Camera</button>
+    </div>
+
+    <div id="message"></div>
+</div>
+
+<script>
+    // GAME SETTINGS
+    const NIGHT_DURATION = 6 * 60; // seconds
+    const POWER_DRAIN = 0.05;
+
+    // GAME STATE
+    let power = 100;
+    let time = 0;
+    let cameraOn = false;
+    let gameOver = false;
+
+    let animatronic = {
+        position: 0,
+        aggression: 4,
+        timer: 0
+    };
+
+    function toggleCamera() {
+        cameraOn = !cameraOn;
+    }
+
+    function updateAnimatronic() {
+        animatronic.timer += Math.random();
+
+        if (animatronic.timer > (10 - animatronic.aggression)) {
+            animatronic.position++;
+            animatronic.timer = 0;
+            console.log("Animatronic moved to position", animatronic.position);
+        }
+
+        if (animatronic.position >= 5) {
+            endGame("JUMPSCARE — GAME OVER");
+        }
+    }
+
+    function updatePower() {
+        power -= POWER_DRAIN + (cameraOn ? 0.08 : 0);
+        if (power <= 0) {
+            power = 0;
+            endGame("POWER OUT — GAME OVER");
+        }
+    }
+
+    function updateTime() {
+        time++;
+        let hour = Math.floor(time / 60) + 12;
+        document.getElementById("time").innerText =
+            hour >= 6 ? "6 AM" : hour + " AM";
+
+        if (time >= NIGHT_DURATION) {
+            endGame("6 AM — YOU SURVIVED");
+        }
+    }
+
+    function endGame(text) {
+        gameOver = true;
+        document.getElementById("message").innerText = text;
+    }
+
+    function gameLoop() {
+        if (gameOver) return;
+
+        updateAnimatronic();
+        updatePower();
+        updateTime();
+
+        document.getElementById("power").innerText = Math.floor(power);
+
+        requestAnimationFrame(gameLoop);
+    }
+
+    gameLoop();
+</script>
+</body>
+</html>
